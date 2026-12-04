@@ -1,0 +1,73 @@
+package mx.ipn.escom.agendaia.llm
+
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import mx.ipn.escom.agendaia.llm.dto.ChatMessage
+import mx.ipn.escom.agendaia.llm.dto.FunctionDef
+import mx.ipn.escom.agendaia.llm.dto.ToolDef
+import kotlinx.serialization.json.buildJsonObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDateTime
+
+class FakeLlmTest {
+    // Miércoles 10 de diciembre de 2025, 08:00.
+    private val now = LocalDateTime.of(2025, 12, 10, 8, 0)
+    private val phrase =
+        "Agenda examen de Móviles el viernes a las 10, ponme una alarma una hora antes y anota llevar calculadora"
+
+    private fun def(name: String) = ToolDef(function = FunctionDef(name, "d", buildJsonObject { }))
+    private val allTools = listOf(
+        "crear_evento", "poner_alarma", "guardar_nota", "crear_recordatorio", "buscar_notas", "consultar_eventos",
+    ).map(::def)
+
+    private fun args(call: mx.ipn.escom.agendaia.llm.dto.ToolCall) = Json.parseToJsonElement(call.function.arguments).jsonObject
+
+    @Test
+    fun fraseDeEjemploProduceTresHerramientas() = runTest {
+        val reply = FakeLlm { now }.complete(listOf(ChatMessage.user(phrase)), allTools)
+        val calls = reply.message.toolCalls!!
+        assertEquals(listOf("crear_evento", "poner_alarma", "guardar_nota"), calls.map { it.function.name })
+        assertEquals(3, calls.map { it.id }.toSet().size)
+        assertEquals("2025-12-12T10:00", args(calls[0])["inicio"]!!.jsonPrimitive.content)
+        assertEquals("2025-12-12T09:00", args(calls[1])["fecha_hora"]!!.jsonPrimitive.content)
+        assertNotNull(args(calls[2])["contenido"])
+        assertNull(reply.usage)
+    }
+
+    @Test
+    fun soloPideLasToolsDisponibles() = runTest {
+        val reply = FakeLlm { now }.complete(listOf(ChatMessage.user(phrase)), listOf(def("guardar_nota")))
+        assertEquals(listOf("guardar_nota"), reply.message.toolCalls!!.map { it.function.name })
+    }
+
+    @Test
+    fun sinToolsDisponiblesNoPideNada() = runTest {
+        val reply = FakeLlm { now }.complete(listOf(ChatMessage.user(phrase)), emptyList())
+        assertTrue(reply.message.toolCalls.isNullOrEmpty())
+        assertNotNull(reply.message.content)
+    }
+
+    @Test
+    fun trasMensajesToolRespondeTexto() = runTest {
+        val msgs = listOf(
+            ChatMessage.user(phrase),
+            ChatMessage.toolResult("sim_1", "{\"ok\":true}"),
+            ChatMessage.toolResult("sim_2", "{\"ok\":true}"),
+        )
+        val reply = FakeLlm { now }.complete(msgs, allTools)
+        assertTrue(reply.message.toolCalls.isNullOrEmpty())
+        assertTrue(reply.message.content!!.contains("Listo"))
+    }
+
+    @Test
+    fun mensajeSinAccionRespondeTexto() = runTest {
+        val reply = FakeLlm { now }.complete(listOf(ChatMessage.user("hola")), allTools)
+        assertTrue(reply.message.toolCalls.isNullOrEmpty())
+    }
+}
