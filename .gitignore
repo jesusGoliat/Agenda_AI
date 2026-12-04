@@ -1,0 +1,29 @@
+# --- Secretos: NUNCA al repo (LECCIONES §1 y §4) ---
+.env
+.env.*
+!.env.example
+local.properties
+*.keystore
+*.jks
+secrets.properties
+
+# --- Material de referencia y apuntes personales (LECCIONES §1 y §5) ---
+*.pdf
+LECCIONES_APRENDIDAS.md
+apuntes/
+entrega/
+
+# --- Compilación ---
+build/
+.gradle/
+.kotlin/
+*.apk
+*.aab
+captures/
+.externalNativeBuild/
+.cxx/
+
+# --- IDE / SO ---
+.idea/
+*.iml
+.DS_Store
