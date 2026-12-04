@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agente_placeholder">Escribe o dicta una instrucción…</string>
+    <string name="agente_enviar">Enviar instrucción</string>
+    <string name="agente_limpiar">Limpiar conversación</string>
+    <string name="agente_vacio">Prueba: «Agenda el examen de cálculo el viernes a las 10, ponme una alarma una hora antes y anota que debo repasar integrales.»</string>
+    <string name="agente_trabajando">El agente está trabajando…</string>
+    <string name="agente_plan_titulo">El agente propone %1$d acción(es)</string>
+    <string name="agente_plan_nota">Se aplican todas juntas o ninguna. Solo se ejecuta lo que ves aquí.</string>
+    <string name="agente_confirmar_todo">Confirmar todo</string>
+    <string name="agente_modo_simulado">Modo simulado · sin costo</string>
+    <string name="agente_consumo">IA %1$s/%2$s USD · %3$d sol.</string>
+    <string name="agente_mic_dictar">Dictar por voz</string>
+    <string name="agente_mic_detener">Detener dictado</string>
+    <string name="agente_mic_desactivado">Micrófono desactivado o no disponible</string>
+    <string name="agente_mic_sin_permiso">Sin permiso de micrófono no se puede dictar. Puedes concederlo en Ajustes.</string>
+    <string name="agente_etapa_ok">Correcto</string>
+    <string name="agente_etapa_fallo">Falló</string>
+</resources>
