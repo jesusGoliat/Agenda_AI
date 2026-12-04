@@ -3,8 +3,19 @@ package mx.ipn.escom.agendaia.di
 import android.content.Context
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
+import mx.ipn.escom.agendaia.agent.AgentLoop
+import mx.ipn.escom.agendaia.agent.RoomAgentHistory
 import mx.ipn.escom.agendaia.alarms.alarmTools
 import mx.ipn.escom.agendaia.calendar.calendarTools
+import mx.ipn.escom.agendaia.data.AppDatabase
+import mx.ipn.escom.agendaia.history.historyRepository
+import mx.ipn.escom.agendaia.llm.BudgetGuard
+import mx.ipn.escom.agendaia.llm.FakeLlm
+import mx.ipn.escom.agendaia.llm.LlmClient
+import mx.ipn.escom.agendaia.llm.LlmConfig
+import mx.ipn.escom.agendaia.llm.OpenAiClient
+import mx.ipn.escom.agendaia.llm.usage.RoomUsageStore
+import mx.ipn.escom.agendaia.llm.usage.UsageStore
 import mx.ipn.escom.agendaia.notes.notesTools
 import mx.ipn.escom.agendaia.reminders.reminderTools
 import mx.ipn.escom.agendaia.settings.SettingsRepository
@@ -26,6 +37,21 @@ class AppContainer(val context: Context) {
                 reminderTools(context) +
                 notesTools(context),
         )
+    }
+
+    /** Configuración de OpenAI desde .env (vía BuildConfig). */
+    val llmConfig: LlmConfig by lazy { LlmConfig.fromBuildConfig() }
+
+    val usageStore: UsageStore by lazy { RoomUsageStore(AppDatabase.get(context).usageDao()) }
+
+    /** Modelo real (OpenAI) o simulado según LLM_MOCK. */
+    private val llm: LlmClient by lazy {
+        if (llmConfig.mock) FakeLlm()
+        else OpenAiClient(llmConfig, usageStore, BudgetGuard(usageStore, llmConfig.budgetUsd))
+    }
+
+    val agentLoop: AgentLoop by lazy {
+        AgentLoop(llm, toolRegistry, RoomAgentHistory(historyRepository(context)))
     }
 
     /** Capa 1: ¿Android concedió este permiso? */
