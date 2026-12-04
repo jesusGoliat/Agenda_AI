@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos generales (PR base). Cada módulo agrega los suyos en values/strings_<modulo>.xml
+     para evitar conflictos de merge entre PRs. -->
+<resources>
+    <string name="app_name">Agenda IA</string>
+
+    <string name="nav_inicio">Inicio</string>
+    <string name="nav_calendario">Calendario</string>
+    <string name="nav_agente">Agente</string>
+    <string name="nav_notas">Notas</string>
+    <string name="nav_ajustes">Ajustes</string>
+    <string name="nav_historial">Historial</string>
+
+    <string name="accion_guardar">Guardar</string>
+    <string name="accion_cancelar">Cancelar</string>
+    <string name="accion_cerrar">Cerrar</string>
+    <string name="accion_aceptar">Aceptar</string>
+    <string name="accion_regresar">Regresar</string>
+
+    <string name="campo_titulo">Título</string>
+    <string name="campo_fecha">Fecha</string>
+    <string name="campo_hora">Hora</string>
+    <string name="campo_categoria">Categoría</string>
+
+    <string name="saludo_manana">Buenos días</string>
+    <string name="saludo_tarde">Buenas tardes</string>
+    <string name="saludo_noche">Buenas noches</string>
+    <string name="inicio_subtitulo">Tu agenda en una sola frase.</string>
+    <string name="inicio_tarjeta_etiqueta">Asistente con IA</string>
+    <string name="inicio_tarjeta_titulo">¿Qué organizamos hoy?</string>
+    <string name="inicio_tarjeta_ejemplo">«Agenda el examen de cálculo el viernes a las 10, ponme una alarma una hora antes y anota que debo repasar integrales.»</string>
+    <string name="inicio_hablar_agente">Hablar con el asistente</string>
+    <string name="inicio_accesos">Accesos rápidos</string>
+    <string name="rapido_evento">Nuevo evento</string>
+    <string name="rapido_alarma">Nueva alarma</string>
+    <string name="rapido_nota">Nueva nota</string>
+    <string name="rapido_recordatorio">Nuevo recordatorio</string>
+</resources>
