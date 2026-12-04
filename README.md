@@ -14,6 +14,8 @@
 |---|---|---|
 | Jesús Ángel González Arellano | 2022630690 | [jesusGoliat](https://github.com/jesusGoliat) |
 | Javier de Jesus Gamez Rosas | BOLETA_PENDIENTE | [Javier-Gamez](https://github.com/Javier-Gamez) |
+| David Alexis Hernandez Gonzalez | BOLETA_PENDIENTE | [Alexis177](https://github.com/Alexis177) |
+| Luis Angel Agustin Fuentes | BOLETA_PENDIENTE | [luisAgt](https://github.com/luisAgt) |
 
 ---
 
@@ -37,7 +39,7 @@ Agenda_AI/
 │   └── data/             Base de datos Room
 ├── app/src/test/         Pruebas unitarias JVM (sin red, sin costo)
 ├── app/src/androidTest/  Pruebas instrumentadas (celular físico)
-├── docs/                 Plan de pruebas, costos, verificación de lecciones, guías por integrante
+├── docs/                 Plan de pruebas, costos y verificación de lecciones
 ├── .env.example          Plantilla de configuración (sin secretos)
 └── gradle/               Wrapper y versiones fijadas (libs.versions.toml)
 ```
@@ -65,7 +67,6 @@ teléfono. Antes de modificar algo, el agente muestra el plan y pide **una sola 
 | [docs/pruebas.md](docs/pruebas.md) | Plan de pruebas (criterios, riesgos, casos) y resultados |
 | [docs/costos-openai.md](docs/costos-openai.md) | Controles y estimación del costo de la API |
 | [docs/verificacion-lecciones.md](docs/verificacion-lecciones.md) | Lista de verificación de las lecciones aprendidas |
-| [docs/guias/](docs/guias/) | Guía de cada integrante: su módulo, explicación y comandos |
 
 ### Cambios respecto a la presentación
 
@@ -148,25 +149,20 @@ La primera compilación descarga Gradle 8.9 y las dependencias (requiere interne
 
 ---
 
-## Equipo, módulos y uso de IA
+## Uso de IA
 
-| Integrante | Módulos | Rama / PR |
-|---|---|---|
-| Jesús Ángel González Arellano | Todo el código de la app: base, notas e historial, ajustes, permisos, alarmas, recordatorios, voz, calendario, agente, cliente OpenAI y control de costos; pruebas con OpenAI real | `main` (commit inicial), `feature/notas-historial`, `feature/ajustes-alarmas-recordatorios-voz`, `feature/calendario`, `feature/agente-openai`, `docs/qa` |
-| Javier de Jesus Gamez Rosas | Revisión de cada PR reproduciendo casos en su celular, pruebas secundarias (Room instrumentadas, compatibilidad y accesibilidad) y correcciones finales | Revisiones en los PR · `qa/javier-secundarias` · `fix/...` |
-
-**Uso de IA (nota veraz):** el código y la documentación se generaron con asistencia de Claude (Anthropic) a partir del diseño
-del equipo en la presentación del proyecto. Cada integrante revisó su parte, la probó en su propio celular y la
-subió desde su cuenta. Jesús revisó, probó en su celular y subió todos los módulos; Javier revisó cada pull request,
-ejecutó las pruebas secundarias y subió las correcciones finales. Las conclusiones de cada integrante las escribió esa
-persona. El historial de commits refleja quién subió cada parte.
+**Nota veraz:** el código y la documentación se generaron con asistencia de Claude (Anthropic) a partir del diseño del
+equipo en la presentación del proyecto. Cada integrante revisó y probó en su propio celular lo que subió desde su cuenta.
+Las conclusiones de cada integrante las escribió esa persona. El historial de commits refleja quién subió cada parte.
 
 ### Colaboradores del repositorio
 
-Las invitaciones se envían al final, desde la cuenta del dueño del repositorio:
+Invitaciones enviadas desde la cuenta del dueño del repositorio:
 
 ```bash
 gh api -X PUT repos/jesusGoliat/Agenda_AI/collaborators/Javier-Gamez -f permission=push
+gh api -X PUT repos/jesusGoliat/Agenda_AI/collaborators/Alexis177    -f permission=push
+gh api -X PUT repos/jesusGoliat/Agenda_AI/collaborators/luisAgt      -f permission=push
 ```
 
 ---
@@ -187,6 +183,10 @@ Las capturas se toman en el celular físico sobre el SHA final, con
 **Jesús Ángel González Arellano:** _pendiente_
 
 **Javier de Jesus Gamez Rosas:** _pendiente_
+
+**David Alexis Hernandez Gonzalez:** _pendiente_
+
+**Luis Angel Agustin Fuentes:** _pendiente_
 
 ---
 

@@ -7,7 +7,7 @@ Fecha de esta revisión: 2026-12-03, sobre el código preparado antes del primer
 
 | Punto | Estado | Evidencia |
 |---|---|---|
-| Datos de la portada (nombre, boleta, grupo, asignatura, profesor, fecha) | **Pendiente** | `README.md` → Portada. Faltan la fecha (`FECHA_PENDIENTE`) y la boleta de Javier (`BOLETA_PENDIENTE`). |
+| Datos de la portada (nombre, boleta, grupo, asignatura, profesor, fecha) | **Pendiente** | `README.md` → Portada. Faltan la fecha (`FECHA_PENDIENTE`) y las boletas pendientes (`BOLETA_PENDIENTE`). |
 | Orden: título, Portada, Estructura, Resumen + tabla, secciones propias, Evidencias, Conclusiones, Referencias APA | Cumple | `README.md` |
 | Secciones separadas con `---` | Cumple | `README.md` |
 | Instalación reproducible con versiones del entorno | Cumple | `README.md` → Instalación. Se simuló un clon limpio con esos pasos: compila y pasa las pruebas. |
@@ -19,11 +19,11 @@ Fecha de esta revisión: 2026-12-03, sobre el código preparado antes del primer
 
 | Punto | Estado | Evidencia |
 |---|---|---|
-| Ningún `Co-Authored-By` ajeno; autor = el integrante | Cumple (por proceso) | Claude no hizo ningún commit. Cada guía (`docs/guias/*.md`) incluye la revisión `git log --format="%H%n%an <%ae>%n%B"` antes del push. |
-| Verificar identidad (`git config user.name/email`) | Cumple (por proceso) | Paso 2 de cada guía |
+| Ningún `Co-Authored-By` ajeno; autor = el integrante | Cumple (por proceso) | Claude no hizo ningún commit. El procedimiento del equipo incluye la revisión `git log --format="%H%n%an <%ae>%n%B"` antes del push. |
+| Verificar identidad (`git config user.name/email`) | Cumple (por proceso) | Procedimiento del equipo |
 | `.gitignore` desde el primer commit (`.env`, PDFs, apuntes, LECCIONES) | Cumple | `.gitignore` va en el primer commit del PR base |
-| Historial nuevo de verdad (`rm -rf .git`, `git log` vacío) | Cumple (por proceso) | Guía de Jesús, PR base. El repo de GitHub se creó vacío. |
-| `git status` + `git diff --cached` antes de cada commit | Cumple (por proceso) | Todas las guías |
+| Historial nuevo de verdad (`rm -rf .git`, `git log` vacío) | Cumple (por proceso) | Commit inicial en una carpeta nueva. El repo de GitHub se creó vacío. |
+| `git status` + `git diff --cached` antes de cada commit | Cumple (por proceso) | Procedimiento del equipo |
 
 ## §2 y §6 — Dispositivo físico
 
@@ -31,7 +31,7 @@ Fecha de esta revisión: 2026-12-03, sobre el código preparado antes del primer
 |---|---|---|
 | Probar en celular físico por USB, nunca emulador | **Pendiente** | Plan en `docs/pruebas.md`. Durante el desarrollo no había un celular conectado. |
 | IP de la laptop en lugar de `localhost` | No aplica | La app no usa un backend local; llama directo a api.openai.com. |
-| `./gradlew --stop` al terminar | Cumple | README y guías |
+| `./gradlew --stop` al terminar | Cumple | README |
 
 ## §3 y §5 — Versiones
 
@@ -39,13 +39,13 @@ Fecha de esta revisión: 2026-12-03, sobre el código preparado antes del primer
 |---|---|---|
 | Versiones fijadas al entorno real (AGP 8.7.2, Gradle 8.9, Kotlin 2.0.21, JDK 21) | Cumple | `gradle/libs.versions.toml`, `gradle/wrapper/gradle-wrapper.properties` |
 | No asumir «lo más nuevo» | Cumple | Lint avisa de versiones nuevas (`GradleDependency`). Se ignoran a propósito. |
-| `gradle-wrapper.jar` en el repo; no regenerar `gradlew` en los PR | Cumple | Lo sube solo el PR base. Las guías lo prohíben en los demás PR. |
+| `gradle-wrapper.jar` en el repo; no regenerar `gradlew` en los PR | Cumple | Lo sube solo el commit inicial; los demás PR no lo regeneran. |
 
 ## §4 — Otras buenas prácticas
 
 | Punto | Estado | Evidencia |
 |---|---|---|
-| No pegar claves ni tokens en el chat ni en terminales compartidas | Cumple (por proceso) | README y guías: la clave se escribe en `.env` desde un editor |
+| No pegar claves ni tokens en el chat ni en terminales compartidas | Cumple (por proceso) | README: la clave se escribe en `.env` desde un editor |
 | No hay secretos en el repo | Cumple | `.env` ignorado, `.env.example` sin clave. Búsqueda `sk-…` sin resultados en el árbol. |
 | Capturas con nombre significativo (`NN-cpXX-desc.png`) vía `adb` | **Pendiente** | Convención en README y en `docs/pruebas.md` |
 | Bug conocido documentado antes que un arreglo apresurado | Cumple | README → Problemas conocidos |
@@ -68,8 +68,8 @@ Fecha de esta revisión: 2026-12-03, sobre el código preparado antes del primer
 | Criterios (≥ 2), riesgos (≥ 3) y matriz escritos y commiteados **antes** de ejecutar | Cumple / **Pendiente** | `docs/pruebas.md`: 18 requisitos, 10 riesgos y 27 casos. Falta commitearlo en el PR docs/qa antes de ejecutar. |
 | ≥ 6 casos en las 6 categorías, accesibilidad con texto ampliado **y** TalkBack | Cumple (plan) / **Pendiente** (ejecución) | CP17, CP18 y demás en `docs/pruebas.md` |
 | Ficha completa por caso, con SHA, dispositivo y evidencia | **Pendiente** | Se llena al ejecutar |
-| Rama por propósito, commits pequeños, Draft PR en inglés (What/Why/QA/Risk) | Cumple (por proceso) | Guías, sección de comandos |
-| Nadie aprueba su propio PR; el revisor reproduce un caso | Cumple (por proceso) | Javier revisa cada PR de Jesús reproduciendo un caso en su celular; Jesús revisa las correcciones de Javier |
+| Rama por propósito, commits pequeños, Draft PR en inglés (What/Why/QA/Risk) | Cumple (por proceso) | Historial de ramas y PR |
+| Nadie aprueba su propio PR; el revisor reproduce un caso | Cumple (por proceso) | Cada PR lo revisa un integrante distinto de su autor, reproduciendo un caso en su celular |
 | Hallazgos con severidad y dictamen | **Pendiente** | Secciones 8 y 9 de `docs/pruebas.md` |
 | Ligas fijadas a SHA; SHA probado = SHA final | **Pendiente** | Al cerrar la entrega |
 | Boleta en README | Cumple (por decisión del equipo) | Se pidió incluirla, aunque §6 sugiere omitirla si se entrega por Classroom. El repo es público. |
