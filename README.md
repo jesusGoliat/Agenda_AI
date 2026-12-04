@@ -31,7 +31,7 @@ Agenda_AI/
 │   ├── home/  di/        Pantalla de inicio e inyección de dependencias
 │   ├── settings/         Ajustes (DataStore y pantalla)
 │   ├── alarms/           poner_alarma (AlarmClock) y Nueva alarma
-│   ├── reminders/        crear_recordatorio (WorkManager + notificación)
+│   ├── reminders/        crear, listar y cancelar recordatorios (WorkManager + notificación)
 │   ├── voice/            Dictado (SpeechRecognizer) y lectura (TextToSpeech)
 │   ├── calendar/         consultar_eventos / crear_evento / eliminar_evento (CalendarContract)
 │   ├── notes/            guardar, buscar, actualizar y eliminar notas (Room) y pantalla Notas
@@ -60,6 +60,8 @@ teléfono. Antes de modificar algo, el agente muestra el plan y pide **una sola 
 | `eliminar_evento` | CalendarContract · delete por ID | READ_CALENDAR, WRITE_CALENDAR | Sí |
 | `poner_alarma` | Intent `AlarmClock.ACTION_SET_ALARM` | SET_ALARM | Sí |
 | `crear_recordatorio` | WorkManager + NotificationManager | POST_NOTIFICATIONS | Sí |
+| `listar_recordatorios` | WorkManager · consulta por tag | POST_NOTIFICATIONS | No |
+| `cancelar_recordatorio` | WorkManager · cancelWorkById | POST_NOTIFICATIONS | Sí |
 | `guardar_nota` | Room · insert | Ninguno | Sí |
 | `buscar_notas` | Room · query | Ninguno | No |
 | `actualizar_nota` | Room · update por ID | Ninguno | Sí |

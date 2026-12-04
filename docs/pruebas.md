@@ -62,7 +62,7 @@ Los IDs de caso apuntan a las fichas de la sección 5; «AUT» son las pruebas a
 | **R5** `poner_alarma` | **E:** la app Reloj muestra la alarma a la hora calculada («una hora antes» → 09:00). | **A:** alarma a más de 7 días o sin app Reloj compatible: mensaje claro, sin crash. | CP01, CP05, CP24 |
 | **R6** `crear_recordatorio` | **E:** la notificación llega a la hora indicada (+2 min). | **A:** sin permiso de notificaciones la herramienta no se ofrece / se explica. | CP08, CP19 |
 | **R7** `guardar_nota` / `buscar_notas` | **E:** la nota aparece en Notas y `buscar_notas("integrales")` la encuentra. | **A:** nota vacía no se guarda (sin crash). | CP01, CP06 |
-| **R8** Esquemas JSON | **E:** los 9 esquemas son JSON válido con `name`, `description`, `parameters`. | **A:** una herramienta no disponible no aparece en la lista enviada al modelo. | AUT, CP22 |
+| **R8** Esquemas JSON | **E:** los 11 esquemas son JSON válido con `name`, `description`, `parameters`. | **A:** una herramienta no disponible no aparece en la lista enviada al modelo. | AUT, CP22 |
 | **R9** Confirmación en bloque | **E:** tarjeta con las N acciones; «Confirmar todo» ejecuta todas. | **A:** «Cancelar» no ejecuta ninguna; solo se ejecuta lo mostrado. | CP01, CP02, CP16 |
 | **R10** Interruptor «Confirmaciones» | **E:** apagado, las acciones se ejecutan sin tarjeta. | **A:** el valor se conserva al cerrar y reabrir la app. | CP09 |
 | **R11** Historial | **E:** cada ejecución muestra instrucción, hora, etapas y resultado por herramienta. | **A:** se conserva al reiniciar y «Borrar todo el historial» lo vacía con confirmación. | CP10 |
@@ -75,6 +75,7 @@ Los IDs de caso apuntan a las fichas de la sección 5; «AUT» son las pruebas a
 | **R18** Restricciones OpenAI | **E:** solo se acepta `gpt-4o-mini`, hay `max_tokens`, el consumo se registra y se ve en el chip. | **A:** al llegar a `OPENAI_BUDGET_USD` se bloquean nuevas llamadas; máx. 1 reintento. | CP12, CP13, CP25, AUT |
 | **R19** `eliminar_evento` | **E:** el agente consulta y muestra el título e ID del evento y solo lo elimina al confirmar; el botón de Calendario también solicita confirmación. | **A:** cancelar conserva el evento, y un ID inexistente devuelve un mensaje claro. | CP28, AUT |
 | **R20** `actualizar_nota` / `eliminar_nota` | **E:** el agente busca la nota, muestra título e ID y solo la edita o borra al confirmar; la edición conserva los campos no pedidos. | **A:** cancelar conserva la nota, y un ID inexistente o varias coincidencias no modifican nada. | CP29, AUT |
+| **R21** Recordatorios pendientes | **E:** se listan en Inicio y con el agente, y se cancela solo el elegido (con confirmación en el agente); el aviso cancelado no llega. | **A:** sin pendientes o con un ID inexistente se muestra un mensaje claro sin cambios. | CP30, AUT |
 
 **Accesibilidad transversal** (no ligada a un solo requisito): CP17 (texto al 200 %) y CP18 (TalkBack).
 
@@ -98,6 +99,7 @@ Impacto y probabilidad: Alto / Medio / Bajo.
 | RS10 | Notificación del recordatorio no llega por optimización de batería o permiso. | Medio | Media | WorkManager + canal de notificaciones; se prueba con +2 min. | CP08 |
 | RS11 | Borrar un evento distinto por coincidencia de título o eliminar una serie sin querer. | Alto | Media | Identificar por ID, mostrar el título del calendario, advertir sobre series y confirmar. | CP28, AUT |
 | RS12 | Editar o borrar la nota equivocada, o perder contenido al editar un solo campo. | Alto | Media | Identificar por ID, mostrar título y cambios en el plan, confirmar y conservar los campos no enviados. | CP29, AUT |
+| RS13 | Cancelar el recordatorio equivocado o que uno cancelado llegue de todos modos. | Alto | Baja | Identificar por ID, mostrar título y hora, confirmar y esperar la hora del aviso cancelado. | CP30, AUT |
 
 ---
 
@@ -637,6 +639,26 @@ antes y anota que debo repasar integrales.»
 - **Evidencia:** registrar las capturas del plan y de la lista final cuando se ejecute el QA formal.
 - **Defecto asociado y decisión:** _pendiente_.
 
+### CP30 — Ver y cancelar recordatorios pendientes
+
+- **Cubre:** R21 (E y A), RS13.
+- **Categoría:** Ruta feliz, alterna (cancelar el plan, lista vacía) y accesibilidad del botón por fila.
+- **Autor, fecha, SHA, versión y dispositivo/API:** usar los datos de la sección 1. Registrar aquí cualquier variación.
+- **Modo:** simulado, en un Android físico, con permiso de notificaciones y Confirmaciones activas.
+- **Precondiciones y datos:** sin recordatorios pendientes. Crear desde Inicio → Nuevo recordatorio «QA30 Hoja» y «QA30 Agente», ambos para dentro de al menos 10 minutos.
+- **Pasos:**
+  1. Abrir Inicio → Recordatorios pendientes y comprobar que aparecen los dos con su fecha y hora.
+  2. Pulsar «Cancelar» en la fila «QA30 Hoja» y comprobar que desaparece solo esa fila.
+  3. Pedir al agente «Qué recordatorios tengo» y comprobar que lista «QA30 Agente».
+  4. Pedir «Cancela el recordatorio QA30 Agente», pulsar «Cancelar» en el plan y comprobar que sigue pendiente.
+  5. Repetir, pulsar «Confirmar todo» y comprobar que la hoja muestra que no hay pendientes.
+  6. Esperar a la hora programada y comprobar que no llega ninguna notificación.
+- **Resultado esperado:** solo se cancela el recordatorio elegido y los cancelados no notifican.
+- **Resultado real:** _pendiente_.
+- **Estado:** _pendiente_.
+- **Evidencia:** registrar las capturas de la hoja y del plan cuando se ejecute el QA formal.
+- **Defecto asociado y decisión:** _pendiente_.
+
 **Cobertura por categoría (para verificar el mínimo de LA §7):** ruta feliz (CP01, CP07, CP08, CP10, CP11, CP26) · alterna/límite (CP02, CP03, CP04, CP05, CP06, CP09, CP13, CP27) · regresión (CP14) · navegación y estado (CP15, CP16) · accesibilidad (CP17 texto 200 %, CP18 TalkBack) · compatibilidad/entorno (CP12, CP19–CP25). Un caso bloqueado **no** cuenta como ejecutado.
 
 ---
@@ -645,7 +667,7 @@ antes y anota que debo repasar integrales.»
 
 | Comando | Dónde corre | Qué cubre | Archivos de prueba |
 |---|---|---|---|
-| `./gradlew testDebugUnitTest` | JVM de la laptop, sin celular y sin red | Esquemas de herramientas (R8), `consultar_eventos`/`crear_evento`/`eliminar_evento` (R3, R4, R19), `actualizar_nota`/`eliminar_nota` (R20), alarmas y regla de ≤ 7 días (R5), recordatorios (R6), notas (R7), historial (R11), permisos de dos capas (R12, R13), ciclo del agente con plan, una confirmación y `MAX_PASOS`=5 (R2, R9, R10), cliente OpenAI con `MockEngine`: modelo, `max_tokens`, un solo reintento, registro de consumo y `BudgetGuard` (R18). | `app/src/test/java/mx/ipn/escom/agendaia/calendar/CalendarToolsTest.kt`<br>`app/src/test/java/mx/ipn/escom/agendaia/alarms/AlarmPlannerTest.kt`<br>`app/src/test/java/mx/ipn/escom/agendaia/alarms/PonerAlarmaToolTest.kt`<br>`app/src/test/java/mx/ipn/escom/agendaia/reminders/CrearRecordatorioToolTest.kt`<br>`app/src/test/java/mx/ipn/escom/agendaia/notes/NotesTest.kt`<br>`app/src/test/java/mx/ipn/escom/agendaia/history/HistoryRepositoryTest.kt`<br>`app/src/test/java/mx/ipn/escom/agendaia/core/permissions/AppPermissionsTest.kt`<br>`app/src/test/java/mx/ipn/escom/agendaia/agent/AgentLoopTest.kt`<br>`app/src/test/java/mx/ipn/escom/agendaia/llm/OpenAiClientTest.kt`<br>`app/src/test/java/mx/ipn/escom/agendaia/llm/CostControlsTest.kt`<br>`app/src/test/java/mx/ipn/escom/agendaia/llm/FakeLlmTest.kt`<br>`app/src/test/java/mx/ipn/escom/agendaia/tools/ToolRegistryTest.kt` |
+| `./gradlew testDebugUnitTest` | JVM de la laptop, sin celular y sin red | Esquemas de herramientas (R8), `consultar_eventos`/`crear_evento`/`eliminar_evento` (R3, R4, R19), `actualizar_nota`/`eliminar_nota` (R20), `listar_recordatorios`/`cancelar_recordatorio` (R21), alarmas y regla de ≤ 7 días (R5), recordatorios (R6), notas (R7), historial (R11), permisos de dos capas (R12, R13), ciclo del agente con plan, una confirmación y `MAX_PASOS`=5 (R2, R9, R10), cliente OpenAI con `MockEngine`: modelo, `max_tokens`, un solo reintento, registro de consumo y `BudgetGuard` (R18). | `app/src/test/java/mx/ipn/escom/agendaia/calendar/CalendarToolsTest.kt`<br>`app/src/test/java/mx/ipn/escom/agendaia/alarms/AlarmPlannerTest.kt`<br>`app/src/test/java/mx/ipn/escom/agendaia/alarms/PonerAlarmaToolTest.kt`<br>`app/src/test/java/mx/ipn/escom/agendaia/reminders/CrearRecordatorioToolTest.kt`<br>`app/src/test/java/mx/ipn/escom/agendaia/notes/NotesTest.kt`<br>`app/src/test/java/mx/ipn/escom/agendaia/history/HistoryRepositoryTest.kt`<br>`app/src/test/java/mx/ipn/escom/agendaia/core/permissions/AppPermissionsTest.kt`<br>`app/src/test/java/mx/ipn/escom/agendaia/agent/AgentLoopTest.kt`<br>`app/src/test/java/mx/ipn/escom/agendaia/llm/OpenAiClientTest.kt`<br>`app/src/test/java/mx/ipn/escom/agendaia/llm/CostControlsTest.kt`<br>`app/src/test/java/mx/ipn/escom/agendaia/llm/FakeLlmTest.kt`<br>`app/src/test/java/mx/ipn/escom/agendaia/tools/ToolRegistryTest.kt` |
 | `./gradlew connectedDebugAndroidTest` | **Celular físico conectado por USB** (`adb devices` debe listarlo; nunca emulador) | Room en dispositivo real: DAOs de notas e historial, esquema y persistencia (R7, R11). | `app/src/androidTest/java/mx/ipn/escom/agendaia/data/AppDatabaseTest.kt` |
 
 Reglas: las pruebas no hacen llamadas reales a OpenAI (cero costo). Al terminar se registra el
@@ -661,7 +683,7 @@ _pendiente_ — tabla resumen a llenar tras ejecutar:
 
 | Caso | Estado | Evidencia | Defecto |
 |---|---|---|---|
-| CP01 … CP29 | _pendiente_ | _pendiente_ | _pendiente_ |
+| CP01 … CP30 | _pendiente_ | _pendiente_ | _pendiente_ |
 
 Pruebas automáticas: `testDebugUnitTest` _pendiente_; `connectedDebugAndroidTest` _pendiente_.
 Consumo real total de IA durante la QA (chip y panel de OpenAI): _pendiente_.
