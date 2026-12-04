@@ -34,7 +34,7 @@ Agenda_AI/
 │   ├── reminders/        crear_recordatorio (WorkManager + notificación)
 │   ├── voice/            Dictado (SpeechRecognizer) y lectura (TextToSpeech)
 │   ├── calendar/         consultar_eventos / crear_evento / eliminar_evento (CalendarContract)
-│   ├── notes/            guardar_nota / buscar_notas (Room) y pantalla Notas
+│   ├── notes/            guardar, buscar, actualizar y eliminar notas (Room) y pantalla Notas
 │   ├── history/          Historial del agente en Room
 │   └── data/             Base de datos Room
 ├── app/src/test/         Pruebas unitarias JVM (sin red, sin costo)
@@ -62,6 +62,8 @@ teléfono. Antes de modificar algo, el agente muestra el plan y pide **una sola 
 | `crear_recordatorio` | WorkManager + NotificationManager | POST_NOTIFICATIONS | Sí |
 | `guardar_nota` | Room · insert | Ninguno | Sí |
 | `buscar_notas` | Room · query | Ninguno | No |
+| `actualizar_nota` | Room · update por ID | Ninguno | Sí |
+| `eliminar_nota` | Room · delete por ID | Ninguno | Sí |
 
 | Documento | Contenido |
 |---|---|

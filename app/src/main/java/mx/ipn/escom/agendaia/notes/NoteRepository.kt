@@ -41,6 +41,8 @@ class NoteRepository(
 
     suspend fun delete(note: NoteEntity) = dao.delete(note)
 
+    suspend fun byId(id: Long): NoteEntity? = dao.getById(id)
+
     fun observe(): Flow<List<NoteEntity>> = dao.observeAll()
 
     suspend fun search(text: String): List<NoteEntity> = dao.search(text.trim())

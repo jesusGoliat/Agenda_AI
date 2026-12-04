@@ -10,5 +10,6 @@ fun notesRepository(context: Context): NoteRepository = NoteRepository(AppDataba
 /** Herramientas de notas que el registro ofrece al agente. */
 fun notesTools(context: Context): List<Tool> {
     val repo = notesRepository(context)
-    return listOf(GuardarNotaTool(repo), BuscarNotasTool(repo))
+    val text: (Int, Array<out Any>) -> String = { res, args -> context.applicationContext.getString(res, *args) }
+    return listOf(GuardarNotaTool(repo), BuscarNotasTool(repo), ActualizarNotaTool(repo, text), EliminarNotaTool(repo, text))
 }
