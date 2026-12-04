@@ -25,6 +25,7 @@ class FakeLlmTest {
     private val allTools = listOf(
         "crear_evento", "poner_alarma", "guardar_nota", "crear_recordatorio", "buscar_notas", "consultar_eventos", "eliminar_evento",
         "actualizar_nota", "eliminar_nota",
+        "listar_recordatorios", "cancelar_recordatorio",
     ).map(::def)
 
     private fun args(call: mx.ipn.escom.agendaia.llm.dto.ToolCall) = Json.parseToJsonElement(call.function.arguments).jsonObject
@@ -106,6 +107,23 @@ class FakeLlmTest {
             val twice = ChatMessage.toolResult(call.id, """{"ok":true,"datos":[{"id_nota":7},{"id_nota":8}]}""")
             assertNull(llm.complete(listOf(request, lookup, twice), allTools).message.toolCalls)
         }
+    }
+
+    @Test
+    fun cancelarRecordatorioListaPrimeroYUsaElId() = runTest {
+        val llm = FakeLlm { now }
+        val request = ChatMessage.user("Cancela el recordatorio de renta")
+        val lookup = llm.complete(listOf(request), allTools).message
+        val call = lookup.toolCalls!!.single()
+        assertEquals("listar_recordatorios", call.function.name)
+
+        val result = ChatMessage.toolResult(call.id, """{"ok":true,"datos":[{"id_recordatorio":"a","titulo":"Pagar renta"},{"id_recordatorio":"b","titulo":"Llamar"}]}""")
+        val cancel = llm.complete(listOf(request, lookup, result), allTools).message.toolCalls!!.single()
+        assertEquals("cancelar_recordatorio", cancel.function.name)
+        assertEquals("a", args(cancel)["id_recordatorio"]!!.jsonPrimitive.content)
+
+        val list = llm.complete(listOf(ChatMessage.user("¿Qué recordatorios tengo?")), allTools).message
+        assertEquals("listar_recordatorios", list.toolCalls!!.single().function.name)
     }
 
     @Test

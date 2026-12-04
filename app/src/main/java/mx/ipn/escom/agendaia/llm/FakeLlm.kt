@@ -35,6 +35,8 @@ class FakeLlm(private val now: () -> LocalDateTime = LocalDateTime::now) : LlmCl
         // Las notas se revisan antes que los eventos: «borra la nota…» también empieza con «borra».
         val rawInstruction = messages.lastOrNull { it.role == "user" }?.content.orEmpty().trim()
         noteChange(rawInstruction, messages, available)?.let { return it }
+        // También antes de crear: «cancela el recordatorio…» no debe programar uno nuevo.
+        reminderRequest(rawInstruction, instruction, messages, available)?.let { return it }
         val deletion = DELETE_REQUEST.matchEntire(instruction)
         if (deletion != null) {
             val lookup = messages.dropLast(1).lastOrNull()?.toolCalls?.singleOrNull()
@@ -121,6 +123,35 @@ class FakeLlm(private val now: () -> LocalDateTime = LocalDateTime::now) : LlmCl
         return reply(ChatMessage.assistant("(Simulado) $message"))
     }
 
+    /** «qué recordatorios tengo» lista; «cancela el recordatorio X» lista y cancela la única coincidencia. */
+    private fun reminderRequest(raw: String, instruction: String, messages: List<ChatMessage>, available: Set<String>): LlmReply? {
+        val cancel = REMINDER_CANCEL.matchEntire(raw)
+        if (cancel == null && !REMINDER_LIST.containsMatchIn(instruction)) return null
+        val last = messages.last()
+        if (last.role != "tool") {
+            val needed = if (cancel != null) listOf("listar_recordatorios", "cancelar_recordatorio") else listOf("listar_recordatorios")
+            if (!available.containsAll(needed)) {
+                return reply(ChatMessage.assistant("(Simulado) Activa las notificaciones para consultar tus recordatorios."))
+            }
+            return toolReply("listar_recordatorios", buildJsonObject { })
+        }
+        val lookup = messages.dropLast(1).lastOrNull()?.toolCalls?.singleOrNull()
+        if (cancel == null || lookup?.function?.name != "listar_recordatorios" || lookup.id != last.toolCallId) return null
+        val query = cancel.groupValues[1].trim().trimEnd('.', '?', '!')
+        val data = runCatching { Json.parseToJsonElement(last.content.orEmpty()).jsonObject["datos"] as? JsonArray }
+            .getOrNull()
+        val matches = data?.mapNotNull { it as? JsonObject }
+            ?.filter { normalize(it["titulo"]?.jsonPrimitive?.content.orEmpty()).contains(normalize(query)) }
+        val id = matches?.singleOrNull()?.get("id_recordatorio")?.jsonPrimitive?.content
+        if (id != null) return toolReply("cancelar_recordatorio", buildJsonObject { put("id_recordatorio", id) })
+        val message = when {
+            matches == null -> "No pude consultar los recordatorios."
+            matches.isEmpty() -> "No encontré ese recordatorio entre los pendientes."
+            else -> "Hay varios recordatorios que coinciden. Usa un título más específico."
+        }
+        return reply(ChatMessage.assistant("(Simulado) $message"))
+    }
+
     private fun startDeletion(titleAndDate: String, instruction: String, available: Set<String>): LlmReply {
         if ("consultar_eventos" !in available || "eliminar_evento" !in available) {
             return reply(ChatMessage.assistant("(Simulado) Activa el calendario y concede sus permisos para eliminar eventos."))
@@ -161,6 +192,8 @@ class FakeLlm(private val now: () -> LocalDateTime = LocalDateTime::now) : LlmCl
     private fun reply(m: ChatMessage) = LlmReply(m, usage = null)
 
     private companion object {
+        val REMINDER_CANCEL = Regex("""(?i)^(?:cancela|cancelar|borra|borrar|elimina|eliminar)\s+(?:el\s+)?recordatorio\s+(?:(?:de|sobre)\s+)?(.+)$""")
+        val REMINDER_LIST = Regex("""\b(?:que|cuales|mis|lista|listar|muestra|ver)\b.*\brecordatorios\b""")
         val NOTE_DELETE = Regex("""(?i)^(?:borra|borrar|elimina|eliminar)\s+(?:la\s+)?nota\s+(?:(?:de|sobre)\s+)?(.+)$""")
         val NOTE_EDIT = Regex("""(?i)^(?:edita|editar|actualiza|actualizar|cambia|cambiar)\s+(?:la\s+)?nota\s+(?:(?:de|sobre)\s+)?([^:]+):\s*(.+)$""")
         val DELETE_REQUEST = Regex("""^(?:borra|borrar|elimina|eliminar)\s+(?:(?:el|la)\s+)?(.+)$""")
