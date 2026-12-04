@@ -1,11 +1,13 @@
 package mx.ipn.escom.agendaia.calendar
 
 import android.Manifest
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import mx.ipn.escom.agendaia.R
 import mx.ipn.escom.agendaia.core.ui.Category
 import mx.ipn.escom.agendaia.core.ui.Formats
 import mx.ipn.escom.agendaia.tools.Args
@@ -24,6 +26,7 @@ class ConsultarEventosTool(private val gateway: CalendarGateway) : Tool {
     override val parameters: JsonObject = ToolSchema.obj {
         date("desde", "Primer día a consultar", required = true)
         date("hasta", "Último día a consultar (por defecto, el mismo día de 'desde'; máximo 31 días de rango)")
+        string("titulo", "Filtra por texto contenido en el título del evento")
     }
     override val requiresConfirmation = false
     override val feature = Feature.CALENDAR
@@ -42,7 +45,9 @@ class ConsultarEventosTool(private val gateway: CalendarGateway) : Tool {
         if (hasta.isBefore(desde)) return ToolResult.error("'hasta' no puede ser anterior a 'desde'.")
         if (ChronoUnit.DAYS.between(desde, hasta) > 31) return ToolResult.error("El rango máximo es de 31 días.")
         return try {
+            val title = Args.string(args, "titulo")
             val events = gateway.events(desde.atStartOfDay(), hasta.plusDays(1).atStartOfDay())
+                .filter { title == null || it.title.contains(title, ignoreCase = true) }
             if (events.isEmpty()) {
                 ToolResult.ok("No hay eventos entre ${Formats.shortDate(desde)} y ${Formats.shortDate(hasta)}.", JsonArray(emptyList()))
             } else {
@@ -50,6 +55,7 @@ class ConsultarEventosTool(private val gateway: CalendarGateway) : Tool {
                 val data = buildJsonArray {
                     events.forEach {
                         add(buildJsonObject {
+                            put("id_evento", it.id)
                             put("title", it.title)
                             put("inicio", it.start.toString())
                             put("fin", it.end.toString())
@@ -115,4 +121,55 @@ class CrearEventoTool(private val gateway: CalendarGateway) : Tool {
     }
 
     private companion object { const val DEFAULT_MIN = 60 }
+}
+
+/** El plan usa el título del proveedor de calendario y el ID que se eliminará. */
+class EliminarEventoTool(
+    private val gateway: CalendarGateway,
+    private val text: (Int, Array<out Any>) -> String,
+) : Tool {
+    override val name = "eliminar_evento"
+    override val description =
+        "Elimina un evento del calendario. Usa primero consultar_eventos con la fecha y el título " +
+            "y toma id_evento del resultado. Si hay varias coincidencias, pide aclaración antes de elegir. " +
+            "Eliminar un evento recurrente elimina toda su serie."
+    override val parameters: JsonObject = ToolSchema.obj {
+        integer("id_evento", "Identificador del evento devuelto por consultar_eventos", required = true)
+    }
+    override val requiresConfirmation = true
+    override val feature = Feature.CALENDAR
+    override val androidPermissions = listOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)
+
+    override fun summarize(args: JsonObject): String = eventId(args)?.let {
+        message(R.string.cal_eliminar_resumen_id, it)
+    } ?: message(R.string.cal_eliminar_titulo)
+
+    override suspend fun prepareSummary(args: JsonObject): String {
+        val id = eventId(args) ?: throw IllegalArgumentException(message(R.string.cal_eliminar_id_invalido))
+        val title = try {
+            gateway.eventTitle(id)
+        } catch (e: SecurityException) {
+            throw IllegalArgumentException(message(R.string.cal_eliminar_sin_permiso), e)
+        }
+        requireNotNull(title) { message(R.string.cal_eliminar_no_encontrado_id, id) }
+        return message(R.string.cal_eliminar_resumen, title.ifBlank { message(R.string.cal_evento_sin_titulo) }, id)
+    }
+
+    override suspend fun execute(args: JsonObject): ToolResult {
+        val id = eventId(args) ?: return ToolResult.error(message(R.string.cal_eliminar_id_invalido))
+        return try {
+            if (gateway.delete(id)) ToolResult.ok(message(R.string.cal_eliminado_id, id))
+            else ToolResult.error(message(R.string.cal_eliminar_no_encontrado_id, id))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: SecurityException) {
+            ToolResult.error(message(R.string.cal_eliminar_sin_permiso))
+        } catch (e: Exception) {
+            ToolResult.error(message(R.string.cal_eliminar_error))
+        }
+    }
+
+    private fun eventId(args: JsonObject): Long? = Args.string(args, "id_evento")?.toLongOrNull()?.takeIf { it > 0 }
+
+    private fun message(id: Int, vararg args: Any): String = text(id, args)
 }

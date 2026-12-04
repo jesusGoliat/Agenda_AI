@@ -2,6 +2,7 @@ package mx.ipn.escom.agendaia.calendar
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -26,6 +27,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -38,6 +41,7 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -67,6 +71,9 @@ import java.time.format.TextStyle
 private fun hasRead(context: android.content.Context) =
     ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED
 
+private fun hasWrite(context: android.content.Context) =
+    ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CALENDAR) == PackageManager.PERMISSION_GRANTED
+
 /** Pantalla «Calendario»: cuadrícula mensual, selector Día/Semana/Mes y próximos eventos. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -75,15 +82,26 @@ fun CalendarScreen() {
     val vm: CalendarViewModel = viewModel()
     val state by vm.state.collectAsState()
     var granted by remember { mutableStateOf(hasRead(context)) }
+    var canDelete by remember { mutableStateOf(hasWrite(context)) }
     var showSheet by remember { mutableStateOf(false) }
+    var pendingDeletion by remember { mutableStateOf<CalendarEvent?>(null) }
+
+    LaunchedEffect(state.deletionMessage) {
+        state.deletionMessage?.let {
+            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            vm.clearDeletionMessage()
+        }
+    }
 
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         granted = hasRead(context)
+        canDelete = hasWrite(context)
         if (granted) vm.reload()
     }
     // Al volver a la pantalla (p. ej. de Ajustes del sistema) se revisa el permiso y se recargan los eventos.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         granted = hasRead(context)
+        canDelete = hasWrite(context)
         if (granted) vm.reload()
     }
 
@@ -168,7 +186,15 @@ fun CalendarScreen() {
                     )
                 }
             } else {
-                items(visible, key = { "${it.id}-${it.start}" }) { EventCard(it, showDate = state.mode != CalendarMode.DIA) }
+                items(visible, key = { "${it.id}-${it.start}" }) { event ->
+                    EventCard(
+                        event,
+                        showDate = state.mode != CalendarMode.DIA,
+                        onDelete = if (granted && canDelete && !state.deleting) {
+                            { pendingDeletion = event }
+                        } else null,
+                    )
+                }
             }
         }
         ExtendedFloatingActionButton(
@@ -180,6 +206,23 @@ fun CalendarScreen() {
     }
     if (showSheet) {
         NuevoEventoSheet(onDismiss = { showSheet = false }, onSaved = { vm.reload() })
+    }
+    pendingDeletion?.let { event ->
+        val title = event.title.ifBlank { stringResource(R.string.cal_evento_sin_titulo) }
+        AlertDialog(
+            onDismissRequest = { pendingDeletion = null },
+            title = { Text(stringResource(R.string.cal_eliminar_titulo)) },
+            text = { Text(stringResource(R.string.cal_eliminar_dialogo, title, Formats.dateTime(event.start))) },
+            confirmButton = {
+                TextButton(onClick = {
+                    pendingDeletion = null
+                    vm.deleteEvent(event.id)
+                }) { Text(stringResource(R.string.cal_eliminar_accion)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDeletion = null }) { Text(stringResource(R.string.accion_cancelar)) }
+            },
+        )
     }
     LaunchedEffect(Unit) { vm.reload() }
 }
@@ -275,7 +318,8 @@ private fun DayCell(
 }
 
 @Composable
-private fun EventCard(event: CalendarEvent, showDate: Boolean) {
+private fun EventCard(event: CalendarEvent, showDate: Boolean, onDelete: (() -> Unit)?) {
+    val title = event.title.ifBlank { stringResource(R.string.cal_evento_sin_titulo) }
     // La categoría se guardó como primera línea de DESCRIPTION: «Categoría: X».
     val category = event.description?.lineSequence()?.firstOrNull()
         ?.takeIf { it.startsWith("Categoría:") }?.substringAfter(":")?.trim()
@@ -286,9 +330,14 @@ private fun EventCard(event: CalendarEvent, showDate: Boolean) {
                 if (showDate) Text(Formats.shortDate(event.start.toLocalDate()), style = MaterialTheme.typography.labelSmall)
             }
             Column(Modifier.weight(1f)) {
-                Text(event.title.ifBlank { stringResource(R.string.cal_evento_sin_titulo) }, style = MaterialTheme.typography.bodyLarge)
+                Text(title, style = MaterialTheme.typography.bodyLarge)
                 Text(category ?: stringResource(R.string.cal_evento_ev), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (onDelete != null) {
+                IconButton(onClick = onDelete) {
+                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.cal_eliminar_descripcion, title))
+                }
             }
         }
     }

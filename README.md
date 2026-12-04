@@ -33,7 +33,7 @@ Agenda_AI/
 │   ├── alarms/           poner_alarma (AlarmClock) y Nueva alarma
 │   ├── reminders/        crear_recordatorio (WorkManager + notificación)
 │   ├── voice/            Dictado (SpeechRecognizer) y lectura (TextToSpeech)
-│   ├── calendar/         consultar_eventos / crear_evento (CalendarContract)
+│   ├── calendar/         consultar_eventos / crear_evento / eliminar_evento (CalendarContract)
 │   ├── notes/            guardar_nota / buscar_notas (Room) y pantalla Notas
 │   ├── history/          Historial del agente en Room
 │   └── data/             Base de datos Room
@@ -57,6 +57,7 @@ teléfono. Antes de modificar algo, el agente muestra el plan y pide **una sola 
 |---|---|---|---|
 | `consultar_eventos` | CalendarContract · query (Instances) | READ_CALENDAR | No |
 | `crear_evento` | CalendarContract · insert | WRITE_CALENDAR | Sí |
+| `eliminar_evento` | CalendarContract · delete por ID | READ_CALENDAR, WRITE_CALENDAR | Sí |
 | `poner_alarma` | Intent `AlarmClock.ACTION_SET_ALARM` | SET_ALARM | Sí |
 | `crear_recordatorio` | WorkManager + NotificationManager | POST_NOTIFICATIONS | Sí |
 | `guardar_nota` | Room · insert | Ninguno | Sí |

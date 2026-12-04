@@ -32,6 +32,9 @@ interface Tool {
     /** Frase corta para la tarjeta de confirmación, p. ej. «Crear evento “Examen” el vie 12 dic, 10:00». */
     fun summarize(args: JsonObject): String
 
+    /** Permite consultar datos del dispositivo para preparar un resumen antes de confirmar. */
+    suspend fun prepareSummary(args: JsonObject): String = runCatching { summarize(args) }.getOrDefault(name)
+
     /** Ejecuta la acción. No debe lanzar excepciones: los errores se devuelven en [ToolResult]. */
     suspend fun execute(args: JsonObject): ToolResult
 }

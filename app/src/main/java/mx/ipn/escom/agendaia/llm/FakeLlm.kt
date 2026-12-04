@@ -1,9 +1,12 @@
 package mx.ipn.escom.agendaia.llm
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import mx.ipn.escom.agendaia.llm.dto.ChatMessage
 import mx.ipn.escom.agendaia.llm.dto.FunctionCall
@@ -27,6 +30,16 @@ class FakeLlm(private val now: () -> LocalDateTime = LocalDateTime::now) : LlmCl
 
     override suspend fun complete(messages: List<ChatMessage>, tools: List<ToolDef>): LlmReply {
         val last = messages.last()
+        val available = tools.map { it.function.name }.toSet()
+        val instruction = normalize(messages.lastOrNull { it.role == "user" }?.content.orEmpty())
+        val deletion = DELETE_REQUEST.matchEntire(instruction)
+        if (deletion != null) {
+            val lookup = messages.dropLast(1).lastOrNull()?.toolCalls?.singleOrNull()
+            if (last.role != "tool") return startDeletion(deletion.groupValues[1], instruction, available)
+            if (lookup?.function?.name == "consultar_eventos" && lookup.id == last.toolCallId) {
+                return planDeletion(last, available)
+            }
+        }
         if (last.role == "tool") {
             // Segunda vuelta del ciclo: resumir los resultados de las herramientas.
             val results = messages.takeLastWhile { it.role == "tool" }.mapNotNull { it.content }
@@ -36,7 +49,6 @@ class FakeLlm(private val now: () -> LocalDateTime = LocalDateTime::now) : LlmCl
             return reply(ChatMessage.assistant("(Simulado) Listo:\n" + lines.joinToString("\n") { "• " + it.take(160) }))
         }
         val text = normalize(last.content.orEmpty())
-        val available = tools.map { it.function.name }.toSet()
         val calls = mutableListOf<ToolCall>()
         val start = guessDateTime(text)
 
@@ -73,7 +85,49 @@ class FakeLlm(private val now: () -> LocalDateTime = LocalDateTime::now) : LlmCl
         }
     }
 
+    private fun startDeletion(titleAndDate: String, instruction: String, available: Set<String>): LlmReply {
+        if ("consultar_eventos" !in available || "eliminar_evento" !in available) {
+            return reply(ChatMessage.assistant("(Simulado) Activa el calendario y concede sus permisos para eliminar eventos."))
+        }
+        val title = titleAndDate.replace(DELETE_DATE, "").removePrefix("evento ").trim().trimEnd('.', '?', '!')
+        if (title.isBlank() || title == "evento" || title.startsWith("nota ")) {
+            return reply(ChatMessage.assistant("(Simulado) Indica el título y el día del evento que quieres eliminar."))
+        }
+        val date = if (DELETE_DATE.containsMatchIn(titleAndDate)) guessDateTime(instruction).toLocalDate()
+        else now().toLocalDate()
+        return toolReply("consultar_eventos", buildJsonObject {
+            put("desde", date.toString())
+            put("titulo", title)
+        })
+    }
+
+    private fun planDeletion(result: ChatMessage, available: Set<String>): LlmReply {
+        val data = runCatching { Json.parseToJsonElement(result.content.orEmpty()).jsonObject["datos"] as? JsonArray }
+            .getOrNull()
+        val id = data?.mapNotNull { (it as? JsonObject)?.get("id_evento")?.jsonPrimitive?.longOrNull }
+            ?.distinct()?.singleOrNull()
+        if (id != null && "eliminar_evento" in available) {
+            return toolReply("eliminar_evento", buildJsonObject { put("id_evento", id) })
+        }
+        val message = when {
+            data == null -> "No pude consultar el calendario."
+            data.isEmpty() -> "No encontré el evento en esa fecha."
+            else -> "Hay varias coincidencias. Indica un título más específico o una fecha distinta."
+        }
+        return reply(ChatMessage.assistant("(Simulado) $message"))
+    }
+
+    private fun toolReply(name: String, args: JsonObject): LlmReply = reply(ChatMessage(
+        role = "assistant",
+        toolCalls = listOf(ToolCall(id = "sim_${++counter}", function = FunctionCall(name, args.toString()))),
+    ))
+
     private fun reply(m: ChatMessage) = LlmReply(m, usage = null)
+
+    private companion object {
+        val DELETE_REQUEST = Regex("""^(?:borra|borrar|elimina|eliminar)\s+(?:(?:el|la)\s+)?(.+)$""")
+        val DELETE_DATE = Regex("""\s+(?:(?:del|el|este)\s+)?(?:lunes|martes|miercoles|jueves|viernes|sabado|domingo|hoy|manana)\b.*$""")
+    }
 
     private fun normalize(s: String) = Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{M}"), "")
 

@@ -8,6 +8,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import mx.ipn.escom.agendaia.R
 import mx.ipn.escom.agendaia.core.ui.Category
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -23,12 +24,28 @@ private class FakeCalendarGateway(var stored: List<CalendarEvent> = emptyList())
         return stored
     }
     override suspend fun insert(event: NewEvent): Long { inserted += event; return 42L }
+    override suspend fun eventTitle(eventId: Long): String? = stored.find { it.id == eventId }?.title
+    override suspend fun delete(eventId: Long): Boolean {
+        val remaining = stored.filterNot { it.id == eventId }
+        val found = remaining.size != stored.size
+        stored = remaining
+        return found
+    }
 }
 
 class CalendarToolsTest {
     private val gateway = FakeCalendarGateway()
     private val crear = CrearEventoTool(gateway)
     private val consultar = ConsultarEventosTool(gateway)
+    private val eliminar = EliminarEventoTool(gateway) { res, args ->
+        when (res) {
+            R.string.cal_eliminar_resumen -> "Eliminar evento «${args[0]}» (ID ${args[1]})."
+            R.string.cal_eliminar_no_encontrado_id -> "No se encontró el evento con ID ${args.single()}."
+            R.string.cal_eliminado_id -> "Evento con ID ${args.single()} eliminado."
+            R.string.cal_eliminar_id_invalido -> "El ID del evento debe ser un número entero positivo."
+            else -> error("Mensaje inesperado: $res")
+        }
+    }
 
     @Test fun crearEventoValidoLlamaInsert() = runTest {
         val r = crear.execute(buildJsonObject {
@@ -77,7 +94,9 @@ class CalendarToolsTest {
         assertEquals(LocalDateTime.of(2026, 12, 12, 0, 0) to LocalDateTime.of(2026, 12, 13, 0, 0), gateway.lastRange)
         val arr = r.data!!.jsonArray
         assertEquals(1, arr.size)
-        assertEquals("Clase", (arr[0] as JsonObject)["title"]!!.jsonPrimitive.content)
+        val event = arr[0] as JsonObject
+        assertEquals(JsonPrimitive(1L), event["id_evento"])
+        assertEquals("Clase", event["title"]!!.jsonPrimitive.content)
         assertEquals("2026-12-12T08:00", (arr[0] as JsonObject)["inicio"]!!.jsonPrimitive.content)
         assertTrue(r.message.contains("Clase"))
     }
@@ -104,6 +123,32 @@ class CalendarToolsTest {
         assertEquals("object", consultar.parameters["type"]!!.jsonPrimitive.content)
         assertEquals(setOf("desde"), required(consultar.parameters))
         assertTrue(crear.requiresConfirmation); assertFalse(consultar.requiresConfirmation)
+        assertEquals(setOf("id_evento"), required(eliminar.parameters))
+        assertTrue(eliminar.requiresConfirmation)
+    }
+
+    @Test fun eliminarPorIdConservaElOtroEventoConElMismoTitulo() = runTest {
+        val start = LocalDateTime.of(2026, 12, 12, 10, 0)
+        val first = CalendarEvent(42, "Examen", start, start.plusHours(1))
+        val second = first.copy(id = 4_294_967_296L)
+        gateway.stored = listOf(first, second)
+        val args = buildJsonObject { put("id_evento", second.id) }
+
+        assertEquals("Eliminar evento «Examen» (ID 4294967296).", eliminar.prepareSummary(args))
+        assertTrue(eliminar.execute(args).ok)
+        assertEquals(listOf(first), gateway.stored)
+    }
+
+    @Test fun eliminarIdInexistenteDevuelveUnMensajeClaro() = runTest {
+        val result = eliminar.execute(buildJsonObject { put("id_evento", 999) })
+        assertFalse(result.ok)
+        assertEquals("No se encontró el evento con ID 999.", result.message)
+    }
+
+    @Test fun eliminarRechazaUnIdNoPositivo() = runTest {
+        val result = eliminar.execute(buildJsonObject { put("id_evento", 0) })
+        assertFalse(result.ok)
+        assertEquals("El ID del evento debe ser un número entero positivo.", result.message)
     }
 
     @Test fun summarizeIncluyeTituloYHora() {
