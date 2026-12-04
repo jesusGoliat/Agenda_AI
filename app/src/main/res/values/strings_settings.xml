@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ajustes_titulo">Ajustes</string>
+    <string name="ajustes_subtitulo">Personaliza tu experiencia</string>
+    <string name="ajustes_perfil_sin_nombre">Toca para poner tu nombre</string>
+    <string name="ajustes_perfil_editar">Editar nombre</string>
+    <string name="ajustes_nombre_campo">Tu nombre</string>
+    <string name="ajustes_seccion_apariencia">APARIENCIA</string>
+    <string name="ajustes_modo_oscuro">Modo oscuro</string>
+    <string name="ajustes_seccion_asistente">ASISTENTE</string>
+    <string name="ajustes_confirmaciones">Confirmaciones</string>
+    <string name="ajustes_confirmaciones_desc">Preguntar antes de crear o modificar</string>
+    <string name="ajustes_leer_voz">Leer respuestas en voz alta</string>
+    <string name="ajustes_seccion_permisos">PERMISOS Y AUTORIZACIONES</string>
+    <string name="ajustes_calendario">Calendario</string>
+    <string name="ajustes_microfono">Micrófono</string>
+    <string name="ajustes_notificaciones">Notificaciones</string>
+    <string name="ajustes_permiso_android">Permiso de Android: %1$s</string>
+    <string name="ajustes_concedido">Concedido</string>
+    <string name="ajustes_no_concedido">No concedido</string>
+    <string name="ajustes_conceder">Conceder</string>
+    <string name="ajustes_abrir_sistema">Abrir ajustes del sistema</string>
+    <string name="ajustes_seccion_datos">DATOS</string>
+    <string name="ajustes_historial">Historial del agente</string>
+    <string name="ajustes_pie">Agenda IA v1.0 · Modelo gpt-4o-mini</string>
+</resources>
