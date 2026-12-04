@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="historial_titulo">Historial del agente</string>
+    <string name="historial_borrar">Borrar todo el historial</string>
+    <string name="historial_borrar_titulo">¿Borrar historial?</string>
+    <string name="historial_borrar_detalle">Se eliminarán todas las ejecuciones y sus pasos. Esta acción no se puede deshacer.</string>
+    <string name="historial_borrar_confirmar">Borrar</string>
+    <string name="historial_vacio_titulo">Sin ejecuciones todavía</string>
+    <string name="historial_vacio_detalle">Cuando le pidas algo al asistente, aquí verás cada paso que siguió.</string>
+    <string name="historial_expandir">Mostrar pasos</string>
+    <string name="historial_contraer">Ocultar pasos</string>
+    <string name="historial_sin_pasos">Sin pasos registrados.</string>
+    <string name="historial_respuesta_final">Respuesta final</string>
+    <string name="historial_estado_en_curso">En curso</string>
+    <string name="historial_estado_completado">Completado</string>
+    <string name="historial_estado_cancelado">Cancelado</string>
+    <string name="historial_estado_error">Error</string>
+    <string name="historial_correcto">Correcto</string>
+    <string name="historial_fallo">Falló</string>
+</resources>

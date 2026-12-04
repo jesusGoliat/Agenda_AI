@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notas_titulo">Mis notas</string>
+    <string name="notas_contador_una">1 nota guardada</string>
+    <string name="notas_contador_varias">%1$d notas guardadas</string>
+    <string name="notas_buscar">Buscar notas</string>
+    <string name="notas_limpiar_busqueda">Borrar búsqueda</string>
+    <string name="notas_filtro_todas">Todas</string>
+    <string name="notas_nueva">Nueva nota</string>
+    <string name="notas_editar_titulo">Editar nota</string>
+    <string name="notas_editar">Editar nota %1$s</string>
+    <string name="notas_eliminar">Eliminar nota %1$s</string>
+    <string name="notas_sin_titulo">Sin título</string>
+    <string name="notas_vacio_titulo">Aún no tienes notas</string>
+    <string name="notas_vacio_detalle">Toca «Nueva nota» o pídele al asistente que anote algo por ti.</string>
+    <string name="notas_sin_resultados">No hay notas que coincidan con tu búsqueda.</string>
+    <string name="notas_confirmar_titulo">¿Eliminar nota?</string>
+    <string name="notas_confirmar_detalle">Se eliminará «%1$s». Esta acción no se puede deshacer.</string>
+    <string name="notas_eliminar_confirmar">Eliminar</string>
+    <string name="notas_campo_contenido">Contenido</string>
+    <string name="notas_guardada">Nota guardada</string>
+    <string name="notas_error_guardar">No se pudo guardar la nota</string>
+</resources>
