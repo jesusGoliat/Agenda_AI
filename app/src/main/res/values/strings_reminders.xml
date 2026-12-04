@@ -7,4 +7,18 @@
     <string name="recordatorio_canal_nombre">Recordatorios</string>
     <string name="recordatorio_canal_descripcion">Avisos de los recordatorios que programas en Agenda IA</string>
     <string name="recordatorio_notif_titulo_defecto">Recordatorio</string>
+    <string name="recordatorios_pendientes_titulo">Recordatorios pendientes</string>
+    <string name="recordatorios_vacio">No tienes recordatorios pendientes.</string>
+    <string name="recordatorios_cargando">Cargando…</string>
+    <string name="recordatorios_sin_hora">hora no disponible</string>
+    <string name="recordatorios_cancelar_descripcion">Cancelar recordatorio %1$s</string>
+    <string name="recordatorios_cancelado">Recordatorio cancelado.</string>
+    <string name="recordatorios_error_listar">No se pudieron consultar los recordatorios.</string>
+    <string name="recordatorios_error_cancelar">No se pudo cancelar el recordatorio.</string>
+    <string name="recordatorios_tool_resumen_listar">Consultar recordatorios pendientes</string>
+    <string name="recordatorios_tool_lista">Recordatorios pendientes (%1$d):\n%2$s</string>
+    <string name="recordatorios_tool_resumen_cancelar_simple">Cancelar un recordatorio</string>
+    <string name="recordatorios_tool_resumen_cancelar">Cancelar recordatorio «%1$s» · %2$s</string>
+    <string name="recordatorios_tool_falta_id">Falta el identificador del recordatorio.</string>
+    <string name="recordatorios_tool_no_encontrado">Ese recordatorio no está pendiente.</string>
 </resources>
