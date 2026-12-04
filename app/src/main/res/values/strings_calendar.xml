@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cal_titulo">Calendario</string>
+    <string name="cal_modo_dia">Día</string>
+    <string name="cal_modo_semana">Semana</string>
+    <string name="cal_modo_mes">Mes</string>
+    <string name="cal_mes_anterior">Mes anterior</string>
+    <string name="cal_mes_siguiente">Mes siguiente</string>
+    <string name="cal_proximos">Próximos eventos</string>
+    <string name="cal_sin_eventos">No hay eventos en este periodo.</string>
+    <string name="cal_nuevo_evento">Nuevo evento</string>
+    <string name="cal_permiso_titulo">Permiso de calendario</string>
+    <string name="cal_permiso_texto">Para mostrar y crear tus eventos necesitamos acceso a tu calendario.</string>
+    <string name="cal_permiso_boton">Conceder permiso</string>
+    <string name="cal_dia_con_eventos">con eventos</string>
+    <string name="cal_evento_sin_titulo">(Sin título)</string>
+    <string name="cal_evento_ev">Evento</string>
+    <string name="evento_nombre">Nombre del evento</string>
+    <string name="evento_duracion">Duración (minutos, opcional)</string>
+    <string name="evento_guardado">Evento guardado en tu calendario</string>
+    <string name="evento_error">No se pudo guardar el evento: %1$s</string>
+    <string name="evento_sin_permiso">Sin permiso de calendario.</string>
+</resources>
