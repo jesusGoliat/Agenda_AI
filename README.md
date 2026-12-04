@@ -15,7 +15,7 @@
 | Jesús Ángel González Arellano | 2022630690 | [jesusGoliat](https://github.com/jesusGoliat) |
 | Javier de Jesus Gamez Rosas | BOLETA_PENDIENTE | [Javier-Gamez](https://github.com/Javier-Gamez) |
 | David Alexis Hernandez Gonzalez | BOLETA_PENDIENTE | [Alexis177](https://github.com/Alexis177) |
-| Luis Angel Agustin Fuentes | BOLETA_PENDIENTE | [luisAgt](https://github.com/luisAgt) |
+| Luis Angel Agustin Fuentes | 2024630134 | [luisAgt](https://github.com/luisAgt) |
 
 ---
 
