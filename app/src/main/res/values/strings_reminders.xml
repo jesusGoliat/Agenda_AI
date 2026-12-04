@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recordatorio_titulo">Nuevo recordatorio</string>
+    <string name="recordatorio_que">¿Qué quieres recordar?</string>
+    <string name="recordatorio_programado">Recordatorio programado</string>
+    <string name="recordatorio_sin_permiso">Activa las notificaciones para recibir el recordatorio.</string>
+    <string name="recordatorio_canal_nombre">Recordatorios</string>
+    <string name="recordatorio_canal_descripcion">Avisos de los recordatorios que programas en Agenda IA</string>
+    <string name="recordatorio_notif_titulo_defecto">Recordatorio</string>
+</resources>
