@@ -7,23 +7,26 @@ import androidx.room.RoomDatabase
 import mx.ipn.escom.agendaia.history.AgentRunEntity
 import mx.ipn.escom.agendaia.history.AgentStepEntity
 import mx.ipn.escom.agendaia.history.HistoryDao
+import mx.ipn.escom.agendaia.llm.usage.UsageDao
+import mx.ipn.escom.agendaia.llm.usage.UsageEntity
 import mx.ipn.escom.agendaia.notes.NoteDao
 import mx.ipn.escom.agendaia.notes.NoteEntity
 
 /**
- * Única base de datos Room de la app (notas e historial del agente).
+ * Única base de datos Room de la app (notas, historial del agente y consumo de IA).
  *
- * Nota de equipo: otro PR agregará una entidad de consumo de IA y subirá la versión;
- * por eso se usa fallbackToDestructiveMigration (proyecto escolar, sin datos críticos).
+ * Versión 2: el PR del agente agregó la tabla de consumo de IA ([UsageEntity]).
+ * Se usa fallbackToDestructiveMigration (proyecto escolar, sin datos críticos).
  */
 @Database(
-    entities = [NoteEntity::class, AgentRunEntity::class, AgentStepEntity::class],
-    version = 1,
+    entities = [NoteEntity::class, AgentRunEntity::class, AgentStepEntity::class, UsageEntity::class],
+    version = 2,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun noteDao(): NoteDao
     abstract fun historyDao(): HistoryDao
+    abstract fun usageDao(): UsageDao
 
     companion object {
         @Volatile private var instance: AppDatabase? = null
