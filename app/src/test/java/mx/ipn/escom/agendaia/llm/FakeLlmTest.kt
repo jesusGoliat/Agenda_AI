@@ -23,7 +23,7 @@ class FakeLlmTest {
 
     private fun def(name: String) = ToolDef(function = FunctionDef(name, "d", buildJsonObject { }))
     private val allTools = listOf(
-        "crear_evento", "poner_alarma", "guardar_nota", "crear_recordatorio", "buscar_notas", "consultar_eventos",
+        "crear_evento", "poner_alarma", "guardar_nota", "crear_recordatorio", "buscar_notas", "consultar_eventos", "eliminar_evento",
     ).map(::def)
 
     private fun args(call: mx.ipn.escom.agendaia.llm.dto.ToolCall) = Json.parseToJsonElement(call.function.arguments).jsonObject
@@ -63,6 +63,27 @@ class FakeLlmTest {
         val reply = FakeLlm { now }.complete(msgs, allTools)
         assertTrue(reply.message.toolCalls.isNullOrEmpty())
         assertTrue(reply.message.content!!.contains("Listo"))
+    }
+
+    @Test
+    fun eliminarConsultaLaFechaYUsaElIdDevuelto() = runTest {
+        val llm = FakeLlm { now }
+        val request = ChatMessage.user("Borra el examen del viernes")
+        val lookup = llm.complete(listOf(request), allTools).message
+        val call = lookup.toolCalls!!.single()
+        assertEquals("consultar_eventos", call.function.name)
+        assertEquals("2025-12-12", args(call)["desde"]!!.jsonPrimitive.content)
+        assertEquals("examen", args(call)["titulo"]!!.jsonPrimitive.content)
+
+        val result = ChatMessage.toolResult(call.id, """{"ok":true,"datos":[{"id_evento":42}]}""")
+        val deletion = llm.complete(listOf(request, lookup, result), allTools).message.toolCalls!!.single()
+        assertEquals("eliminar_evento", deletion.function.name)
+        assertEquals("42", args(deletion)["id_evento"]!!.jsonPrimitive.content)
+
+        val duplicate = ChatMessage.toolResult(call.id, """{"ok":true,"datos":[{"id_evento":42},{"id_evento":43}]}""")
+        val ambiguous = llm.complete(listOf(request, lookup, duplicate), allTools).message
+        assertNull(ambiguous.toolCalls)
+        assertTrue(ambiguous.content.orEmpty().contains("varias coincidencias"))
     }
 
     @Test

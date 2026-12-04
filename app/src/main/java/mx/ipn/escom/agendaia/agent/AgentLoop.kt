@@ -140,7 +140,7 @@ class AgentLoop(
 
     private class Planned(val call: ToolCall, val tool: Tool?, val args: JsonObject?, val summary: String?, val error: String?)
 
-    private fun resolve(call: ToolCall, available: List<Tool>, settings: AppSettings, isGranted: (String) -> Boolean): Planned {
+    private suspend fun resolve(call: ToolCall, available: List<Tool>, settings: AppSettings, isGranted: (String) -> Boolean): Planned {
         val name = call.function.name
         val tool = available.firstOrNull { it.name == name }
         if (tool == null) {
@@ -154,7 +154,13 @@ class AgentLoop(
         } catch (e: Exception) {
             return Planned(call, tool, null, null, "Argumentos JSON inválidos para $name.")
         }
-        val summary = runCatching { tool.summarize(args) }.getOrElse { name }
+        val summary = try {
+            tool.prepareSummary(args)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return Planned(call, tool, args, null, e.message ?: "No se pudo preparar $name.")
+        }
         return Planned(call, tool, args, summary, null)
     }
 

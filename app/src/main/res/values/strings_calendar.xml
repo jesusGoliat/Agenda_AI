@@ -20,4 +20,17 @@
     <string name="evento_guardado">Evento guardado en tu calendario</string>
     <string name="evento_error">No se pudo guardar el evento: %1$s</string>
     <string name="evento_sin_permiso">Sin permiso de calendario.</string>
+    <string name="cal_eliminar_titulo">Eliminar evento</string>
+    <string name="cal_eliminar_descripcion">Eliminar evento %1$s</string>
+    <string name="cal_eliminar_dialogo">¿Eliminar «%1$s» del %2$s? Si es recurrente, se eliminará toda la serie.</string>
+    <string name="cal_eliminar_accion">Eliminar</string>
+    <string name="cal_eliminado">Evento eliminado</string>
+    <string name="cal_eliminar_no_encontrado">El evento ya no está en el calendario.</string>
+    <string name="cal_eliminar_error">No se pudo eliminar el evento.</string>
+    <string name="cal_eliminar_sin_permiso">No tienes permiso para eliminar este evento del calendario.</string>
+    <string name="cal_eliminar_id_invalido">El ID del evento debe ser un número entero positivo.</string>
+    <string name="cal_eliminar_no_encontrado_id">No se encontró el evento con ID %1$d.</string>
+    <string name="cal_eliminado_id">Evento con ID %1$d eliminado.</string>
+    <string name="cal_eliminar_resumen_id">Eliminar evento con ID %1$d</string>
+    <string name="cal_eliminar_resumen">Eliminar evento «%1$s» (ID %2$d). Si es recurrente, se eliminará toda la serie.</string>
 </resources>

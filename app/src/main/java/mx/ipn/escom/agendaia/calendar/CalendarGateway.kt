@@ -42,6 +42,12 @@ interface CalendarGateway {
 
     /** Inserta el evento y devuelve su id. Lanza excepción si no es posible. */
     suspend fun insert(event: NewEvent): Long
+
+    /** Título del evento activo, o null si ya no existe. */
+    suspend fun eventTitle(eventId: Long): String?
+
+    /** Elimina el evento por ID; las series comparten un ID entre sus apariciones. */
+    suspend fun delete(eventId: Long): Boolean
 }
 
 /** Implementación real con CalendarContract (tabla Instances para expandir recurrencias). */
@@ -105,6 +111,22 @@ class AndroidCalendarGateway(context: Context) : CalendarGateway {
         val uri = resolver.insert(CalendarContract.Events.CONTENT_URI, values)
             ?: throw IllegalStateException("El calendario rechazó el evento")
         ContentUris.parseId(uri)
+    }
+
+    override suspend fun eventTitle(eventId: Long): String? = withContext(Dispatchers.IO) {
+        activeEventTitle(ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, eventId))
+    }
+
+    override suspend fun delete(eventId: Long): Boolean = withContext(Dispatchers.IO) {
+        val uri = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, eventId)
+        if (activeEventTitle(uri) == null) return@withContext false
+        resolver.delete(uri, null, null) > 0
+    }
+
+    private fun activeEventTitle(uri: Uri): String? = resolver.query(
+        uri, arrayOf(CalendarContract.Events.TITLE), "${CalendarContract.Events.DELETED} = 0", null, null,
+    )?.use { cursor ->
+        if (cursor.moveToFirst()) cursor.getString(0).orEmpty() else null
     }
 
     /** Calendario visible con permiso de escritura; prefiere el principal. */
