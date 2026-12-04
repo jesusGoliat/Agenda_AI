@@ -24,6 +24,7 @@ class FakeLlmTest {
     private fun def(name: String) = ToolDef(function = FunctionDef(name, "d", buildJsonObject { }))
     private val allTools = listOf(
         "crear_evento", "poner_alarma", "guardar_nota", "crear_recordatorio", "buscar_notas", "consultar_eventos", "eliminar_evento",
+        "actualizar_nota", "eliminar_nota",
     ).map(::def)
 
     private fun args(call: mx.ipn.escom.agendaia.llm.dto.ToolCall) = Json.parseToJsonElement(call.function.arguments).jsonObject
@@ -84,6 +85,27 @@ class FakeLlmTest {
         val ambiguous = llm.complete(listOf(request, lookup, duplicate), allTools).message
         assertNull(ambiguous.toolCalls)
         assertTrue(ambiguous.content.orEmpty().contains("varias coincidencias"))
+    }
+
+    @Test
+    fun borrarYEditarNotaBuscanPrimeroYUsanElId() = runTest {
+        for ((instruction, action) in listOf("Borra la nota integrales" to "eliminar_nota", "Edita la nota integrales: capítulo 6" to "actualizar_nota")) {
+            val llm = FakeLlm { now }
+            val request = ChatMessage.user(instruction)
+            val lookup = llm.complete(listOf(request), allTools).message
+            val call = lookup.toolCalls!!.single()
+            assertEquals("buscar_notas", call.function.name)
+            assertEquals("integrales", args(call)["texto"]!!.jsonPrimitive.content)
+
+            val result = ChatMessage.toolResult(call.id, """{"ok":true,"datos":[{"id_nota":7}]}""")
+            val change = llm.complete(listOf(request, lookup, result), allTools).message.toolCalls!!.single()
+            assertEquals(action, change.function.name)
+            assertEquals("7", args(change)["id_nota"]!!.jsonPrimitive.content)
+            if (action == "actualizar_nota") assertEquals("capítulo 6", args(change)["contenido"]!!.jsonPrimitive.content)
+
+            val twice = ChatMessage.toolResult(call.id, """{"ok":true,"datos":[{"id_nota":7},{"id_nota":8}]}""")
+            assertNull(llm.complete(listOf(request, lookup, twice), allTools).message.toolCalls)
+        }
     }
 
     @Test

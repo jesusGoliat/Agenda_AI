@@ -32,6 +32,9 @@ class FakeLlm(private val now: () -> LocalDateTime = LocalDateTime::now) : LlmCl
         val last = messages.last()
         val available = tools.map { it.function.name }.toSet()
         val instruction = normalize(messages.lastOrNull { it.role == "user" }?.content.orEmpty())
+        // Las notas se revisan antes que los eventos: «borra la nota…» también empieza con «borra».
+        val rawInstruction = messages.lastOrNull { it.role == "user" }?.content.orEmpty().trim()
+        noteChange(rawInstruction, messages, available)?.let { return it }
         val deletion = DELETE_REQUEST.matchEntire(instruction)
         if (deletion != null) {
             val lookup = messages.dropLast(1).lastOrNull()?.toolCalls?.singleOrNull()
@@ -85,6 +88,39 @@ class FakeLlm(private val now: () -> LocalDateTime = LocalDateTime::now) : LlmCl
         }
     }
 
+    /**
+     * «borra la nota X» y «edita la nota X: texto nuevo»: primero busca y después usa el id devuelto.
+     * Se usa el texto original porque la búsqueda de notas distingue acentos.
+     */
+    private fun noteChange(instruction: String, messages: List<ChatMessage>, available: Set<String>): LlmReply? {
+        val delete = NOTE_DELETE.matchEntire(instruction)
+        val edit = NOTE_EDIT.matchEntire(instruction)
+        val query = (delete ?: edit)?.groupValues?.get(1)?.trim()?.trimEnd('.', '?', '!') ?: return null
+        val action = if (delete != null) "eliminar_nota" else "actualizar_nota"
+        val last = messages.last()
+        if (last.role != "tool") {
+            if ("buscar_notas" !in available || action !in available) return null
+            return toolReply("buscar_notas", buildJsonObject { put("texto", query) })
+        }
+        val lookup = messages.dropLast(1).lastOrNull()?.toolCalls?.singleOrNull()
+        if (lookup?.function?.name != "buscar_notas" || lookup.id != last.toolCallId) return null
+        val data = runCatching { Json.parseToJsonElement(last.content.orEmpty()).jsonObject["datos"] as? JsonArray }
+            .getOrNull()
+        val id = data?.mapNotNull { (it as? JsonObject)?.get("id_nota")?.jsonPrimitive?.longOrNull }?.singleOrNull()
+        if (id != null) {
+            return toolReply(action, buildJsonObject {
+                put("id_nota", id)
+                if (edit != null) put("contenido", edit.groupValues[2].trim())
+            })
+        }
+        val message = when {
+            data == null -> "No pude buscar en las notas."
+            data.isEmpty() -> "No encontré esa nota."
+            else -> "Hay varias notas que coinciden. Usa un texto más específico."
+        }
+        return reply(ChatMessage.assistant("(Simulado) $message"))
+    }
+
     private fun startDeletion(titleAndDate: String, instruction: String, available: Set<String>): LlmReply {
         if ("consultar_eventos" !in available || "eliminar_evento" !in available) {
             return reply(ChatMessage.assistant("(Simulado) Activa el calendario y concede sus permisos para eliminar eventos."))
@@ -125,6 +161,8 @@ class FakeLlm(private val now: () -> LocalDateTime = LocalDateTime::now) : LlmCl
     private fun reply(m: ChatMessage) = LlmReply(m, usage = null)
 
     private companion object {
+        val NOTE_DELETE = Regex("""(?i)^(?:borra|borrar|elimina|eliminar)\s+(?:la\s+)?nota\s+(?:(?:de|sobre)\s+)?(.+)$""")
+        val NOTE_EDIT = Regex("""(?i)^(?:edita|editar|actualiza|actualizar|cambia|cambiar)\s+(?:la\s+)?nota\s+(?:(?:de|sobre)\s+)?([^:]+):\s*(.+)$""")
         val DELETE_REQUEST = Regex("""^(?:borra|borrar|elimina|eliminar)\s+(?:(?:el|la)\s+)?(.+)$""")
         val DELETE_DATE = Regex("""\s+(?:(?:del|el|este)\s+)?(?:lunes|martes|miercoles|jueves|viernes|sabado|domingo|hoy|manana)\b.*$""")
     }
