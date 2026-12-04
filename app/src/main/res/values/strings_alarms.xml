@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarma_titulo">Nueva alarma</string>
+    <string name="alarma_nombre">Nombre de la alarma</string>
+    <string name="alarma_programada">Alarma programada</string>
+</resources>

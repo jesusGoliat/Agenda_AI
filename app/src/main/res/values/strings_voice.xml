@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voz_escuchando">Escuchando…</string>
+    <string name="voz_no_disponible">El reconocimiento de voz no está disponible en este teléfono.</string>
+</resources>
