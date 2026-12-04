@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.StickyNote2
 import androidx.compose.material3.Button
@@ -47,9 +48,10 @@ import mx.ipn.escom.agendaia.alarms.NuevaAlarmaSheet
 import mx.ipn.escom.agendaia.calendar.NuevoEventoSheet
 import mx.ipn.escom.agendaia.notes.NuevaNotaSheet
 import mx.ipn.escom.agendaia.reminders.NuevoRecordatorioSheet
+import mx.ipn.escom.agendaia.reminders.RecordatoriosPendientesSheet
 import java.time.LocalTime
 
-private enum class QuickAction { EVENTO, ALARMA, NOTA, RECORDATORIO }
+private enum class QuickAction { EVENTO, ALARMA, NOTA, RECORDATORIO, PENDIENTES }
 
 /** Pantalla de inicio: saludo, acceso al agente y capturas manuales (diapositiva 11). */
 @Composable
@@ -124,6 +126,9 @@ fun HomeScreen(userName: String, onOpenAgent: () -> Unit, onOpenHistory: () -> U
             QuickTile(stringResource(R.string.rapido_nota), Icons.Default.StickyNote2, Modifier.weight(1f)) { sheet = QuickAction.NOTA }
             QuickTile(stringResource(R.string.rapido_recordatorio), Icons.Default.NotificationsActive, Modifier.weight(1f)) { sheet = QuickAction.RECORDATORIO }
         }
+        QuickTile(stringResource(R.string.recordatorios_pendientes_titulo), Icons.Default.Notifications, Modifier.fillMaxWidth()) {
+            sheet = QuickAction.PENDIENTES
+        }
     }
 
     val close = { sheet = null }
@@ -132,6 +137,7 @@ fun HomeScreen(userName: String, onOpenAgent: () -> Unit, onOpenHistory: () -> U
         QuickAction.ALARMA -> NuevaAlarmaSheet(onDismiss = close)
         QuickAction.NOTA -> NuevaNotaSheet(onDismiss = close)
         QuickAction.RECORDATORIO -> NuevoRecordatorioSheet(onDismiss = close)
+        QuickAction.PENDIENTES -> RecordatoriosPendientesSheet(onDismiss = close)
         null -> Unit
     }
 }
