@@ -17,6 +17,9 @@ class FakeReminderScheduler(private val fail: String? = null) : ReminderSchedule
         calls += Call(title, text, at)
         return if (fail == null) Result.success("id-1") else Result.failure(IllegalStateException(fail))
     }
+    val stored = mutableListOf<PendingReminder>()
+    override suspend fun pending(): List<PendingReminder> = stored.toList()
+    override suspend fun cancel(id: String): Boolean = stored.removeAll { it.id == id }
 }
 
 class CrearRecordatorioToolTest {
