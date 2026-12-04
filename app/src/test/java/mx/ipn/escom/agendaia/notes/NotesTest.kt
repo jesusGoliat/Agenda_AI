@@ -11,6 +11,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
+import mx.ipn.escom.agendaia.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -97,6 +98,72 @@ class NotesTest {
         assertTrue(empty.ok)
         assertEquals(0, (empty.data as JsonArray).size)
         assertFalse(tool.execute(JsonObject(emptyMap())).ok)
+    }
+
+    private val text: (Int, Array<out Any>) -> String = { res, args ->
+        when (res) {
+            R.string.notas_tool_no_encontrada -> "No se encontró la nota con ID ${args.single()}."
+            R.string.notas_tool_resumen_eliminar -> "Eliminar nota «${args[0]}» (ID ${args[1]})."
+            else -> "mensaje $res ${args.joinToString()}"
+        }
+    }
+
+    @Test fun actualizarSoloElContenidoConservaLoDemas() = runTest {
+        val id = repo.add("Repasar", "capítulo 5", "Estudio")
+        val before = dao.getById(id)!!
+        val r = ActualizarNotaTool(repo, text).execute(buildJsonObject { put("id_nota", id); put("contenido", "capítulo 6") })
+        assertTrue(r.message, r.ok)
+        val after = dao.getById(id)!!
+        assertEquals("capítulo 6", after.content)
+        assertEquals("Repasar", after.title)
+        assertEquals("Estudio", after.category)
+        assertEquals(before.createdAt, after.createdAt)
+    }
+
+    @Test fun idInexistenteNoModificaNada() = runTest {
+        val id = repo.add("Mate", "integrales", "Estudio")
+        val args = buildJsonObject { put("id_nota", 999); put("contenido", "x") }
+        for (tool in listOf(ActualizarNotaTool(repo, text), EliminarNotaTool(repo, text))) {
+            val r = tool.execute(args)
+            assertFalse(r.ok)
+            assertEquals("No se encontró la nota con ID 999.", r.message)
+        }
+        assertEquals("integrales", dao.getById(id)!!.content)
+    }
+
+    @Test fun actualizarSinCambiosOConCategoriaInvalidaFalla() = runTest {
+        val id = repo.add("Mate", "integrales", "Estudio")
+        val tool = ActualizarNotaTool(repo, text)
+        assertFalse(tool.execute(buildJsonObject { put("id_nota", id) }).ok)
+        assertFalse(tool.execute(buildJsonObject { put("id_nota", id); put("categoria", "Otra") }).ok)
+        assertEquals("Estudio", dao.getById(id)!!.category)
+    }
+
+    @Test fun eliminarBorraSoloLaNotaIndicada() = runTest {
+        val first = repo.add("Mate", "integrales", "Estudio")
+        val second = repo.add("Compras", "leche", "Personal")
+        val tool = EliminarNotaTool(repo, text)
+        val args = buildJsonObject { put("id_nota", first) }
+        assertEquals("Eliminar nota «Mate» (ID $first).", tool.prepareSummary(args))
+        assertTrue(tool.execute(args).ok)
+        assertEquals(null, dao.getById(first))
+        assertEquals("Compras", dao.getById(second)!!.title)
+    }
+
+    @Test fun buscarDevuelveElIdDeCadaNota() = runTest {
+        val a = repo.add("Mate 1", "integrales", "Estudio")
+        val b = repo.add("Mate 2", "integrales dobles", "Estudio")
+        val r = BuscarNotasTool(repo).execute(buildJsonObject { put("texto", "integrales") })
+        val ids = r.data!!.jsonArray.map { (it.jsonObject["id_nota"] as JsonPrimitive).content.toLong() }.toSet()
+        assertEquals(setOf(a, b), ids)
+        assertTrue(r.message.contains("(id $a)"))
+    }
+
+    @Test fun editarYEliminarPidenConfirmacionYExigenId() {
+        for (tool in listOf(ActualizarNotaTool(repo, text), EliminarNotaTool(repo, text))) {
+            assertTrue(tool.requiresConfirmation)
+            assertEquals(listOf("id_nota"), tool.parameters["required"]!!.jsonArray.map { (it as JsonPrimitive).content })
+        }
     }
 
     @Test fun schemas() {

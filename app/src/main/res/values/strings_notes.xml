@@ -20,4 +20,19 @@
     <string name="notas_campo_contenido">Contenido</string>
     <string name="notas_guardada">Nota guardada</string>
     <string name="notas_error_guardar">No se pudo guardar la nota</string>
+    <string name="notas_tool_id_invalido">El ID de la nota debe ser un número entero positivo.</string>
+    <string name="notas_tool_no_encontrada">No se encontró la nota con ID %1$d.</string>
+    <string name="notas_tool_sin_cambios">Indica qué quieres cambiar: título, contenido o categoría.</string>
+    <string name="notas_tool_categoria_invalida">Categoría no válida. Usa una de: %1$s.</string>
+    <string name="notas_tool_resumen_actualizar_id">Editar nota con ID %1$d</string>
+    <string name="notas_tool_resumen_actualizar">Editar nota «%1$s» (ID %2$d): %3$s</string>
+    <string name="notas_tool_cambio_titulo">título «%1$s»</string>
+    <string name="notas_tool_cambio_contenido">contenido «%1$s»</string>
+    <string name="notas_tool_cambio_categoria">categoría %1$s</string>
+    <string name="notas_tool_actualizada">Nota con ID %1$d actualizada.</string>
+    <string name="notas_tool_error_actualizar">No se pudo actualizar la nota.</string>
+    <string name="notas_tool_resumen_eliminar_id">Eliminar nota con ID %1$d</string>
+    <string name="notas_tool_resumen_eliminar">Eliminar nota «%1$s» (ID %2$d). No se puede deshacer.</string>
+    <string name="notas_tool_eliminada">Nota con ID %1$d eliminada.</string>
+    <string name="notas_tool_error_eliminar">No se pudo eliminar la nota.</string>
 </resources>
