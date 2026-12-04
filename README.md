@@ -177,19 +177,6 @@ Las capturas se toman en el celular físico sobre el SHA final, con
 
 ---
 
-## Conclusiones
-
-> Cada integrante escribe la suya en primera persona: qué entendía antes, qué entiende ahora y qué le sorprendió.
-
-**Jesús Ángel González Arellano:** _pendiente_
-
-**Javier de Jesus Gamez Rosas:** _pendiente_
-
-**David Alexis Hernandez Gonzalez:** _pendiente_
-
-**Luis Angel Agustin Fuentes:** _pendiente_
-
----
 
 ## Referencias (APA)
 
